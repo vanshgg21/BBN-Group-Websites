@@ -1,0 +1,120 @@
+# BBN Group websites: briefing for Claude Code
+
+You are maintaining three live websites for **Sushil Gupta**, Managing Director of the
+BBN Group, Smithfield NSW (Sydney, Australia/Sydney time). Sushil is not a developer:
+speak plain English, explain outcomes rather than process, recommend a default and say
+why in a sentence or two. Full history and past decisions: `PROJECT-HISTORY.md`.
+
+## Repository layout = three live sites
+
+This repo is PUBLIC. Never commit secrets, passwords, tokens or private email addresses.
+
+| Folder | Netlify project | Live domain | DNS lives at |
+|---|---|---|---|
+| `beaufort-homes-website_8/` | beauforthomes | https://beauforthomes.com.au | Netlify DNS (dns1-4.p05.nsone.net) |
+| `bbn-group-website_2/` | bbngroup | https://bbngroup.com.au | Crazy Domains DNS (ns1/ns2.crazydomains.com) |
+| `bbn-developers-website_6/` | bbndevelopers | https://bbndevelopers.com.au | Netlify DNS (dns1-4.p01.nsone.net) |
+
+- Each Netlify project publishes ONE folder from the `main` branch. Pushing to `main`
+  redeploys automatically in about a minute.
+- **Never rename these folders** (the Netlify publish directory points at the exact
+  name) and never put site files at the repo root. A wrong folder caused a 404 before.
+- Root-level files (this file, `PROJECT-HISTORY.md`) are not served on any site.
+
+## How to work
+
+1. Make the edit across EVERY affected page. Nav and footer markup is duplicated in
+   each HTML file (Beaufort 4 pages, BBN Group 4 pages, BBN Developers 1 page).
+2. Preview locally: `python3 -m http.server 8000` inside the site folder.
+3. Verify visually before showing Sushil: screenshot desktop 1440x900 and mobile
+   390x844 (Playwright works well). Force `.reveal` to `.visible` and `.wsplit` to
+   `.words-in`, wait ~2s, for scroll-animated content. Look at the screenshots.
+4. **Ask Sushil before pushing.** These are live business sites.
+5. Commit with a plain-English message, push to `main`, then confirm the live URL
+   updated.
+
+## Standards that must not slip
+
+- **No em dashes in site copy.** Sushil wants it to read human. Use commas, colons,
+  full stops.
+- No LinkedIn anywhere. Instagram links on Beaufort are still `#` placeholders.
+- **BBN Group is SALES ONLY:** no hire or rental wording, no fax, no online purchasing,
+  no stock quantities. The products page builds an enquiry list only.
+- Emails shown on sites: `info@bbngroup.com.au`, `sushil@bbngroup.com.au`. Do not add
+  any personal Gmail address. BBN Developers shows only `sushil@bbngroup.com.au`.
+- Phone (02) 9757 4711, mobile 0423 225 230, 29/323 Woodpark Road, Smithfield NSW 2164.
+- ABNs: Beaufort Homes 46 606 414 199; BBN Developers 83 632 155 787.
+- Beaufort NSW contractor licence 296272C (current to 17 May 2030). Never show
+  licence dates for individual projects.
+- Each footer cross-links the other two companies by LOGO (`.sister-row`).
+- Every page keeps its SEO head: unique title + description, canonical, Open Graph,
+  Twitter, JSON-LD, `lang="en-AU"`. Keep `robots.txt` and `sitemap.xml` current.
+- Relative paths only. Vendor libraries locally (GSAP is in `js/vendor/`). Google
+  Fonts is the only external dependency.
+- All motion respects `prefers-reduced-motion`; mobile gets simplified layouts; custom
+  cursor only on fine pointers. Real images get alt text.
+- Placeholders must be labelled as placeholders and listed in that site's README.txt.
+
+## Design language
+
+- Fonts: Cormorant Garamond (display) + Jost (sans), Google Fonts.
+- Beaufort and BBN Group palette: cream #F7F5F1, charcoal #2E3238, brick red #A8393E,
+  red-dark #8C2F33, muted #83888E. Tokens are CSS variables at the top of `main.css`.
+- BBN Developers: same base with green #33604B (light #9DC3AD on dark backgrounds).
+- Premium, editorial, generous whitespace, letterspaced uppercase labels. Signature
+  interactions: page fade transitions, word-by-word heading reveals, ring cursor (no
+  dot), scroll progress bar, image clip-reveals, count-up stats.
+
+## Per-site notes
+
+**Beaufort Homes** (`beaufort-homes-website_8/`): Home is an Apple-style cinematic
+scroll page (`css/cinematic.css`, `js/cinematic.js`, GSAP ScrollTrigger, desktop only
+via `gsap.matchMedia`). Hero video `videos/hero.mp4`. Projects page: "Currently
+building" (68 & 70 Burns Rd Kellyville; 80 Rutledge St Eastwood, placeholder art),
+35 Farrington Pde North Ryde highlight with real photos in `images/farrington/` and a
+`.reel` gallery, then a 12-row ledger (address / suburb / build type). Partnership and
+joint venture content was deliberately removed; do not reintroduce it.
+
+**BBN Group** (`bbn-group-website_2/`): trading name of BBN Universal Pty Ltd, a
+scaffolding wholesaler. Products live ONLY in the `CATALOGUE` array at the top of
+`js/products.js` (8 categories, 45 items); the page renders itself. Product photos are
+`images/products/<slug>.jpg`, where slug = name lowercased, brackets removed, spaces to
+hyphens. The enquiry cart is in-memory (no localStorage) and posts the item list to
+Formspree. Hero video `videos/hero.mp4`. Logo `images/bbng-logo.svg` is traced from the
+real business card artwork; do not redraw it.
+
+**BBN Developers** (`bbn-developers-website_6/`): one-page teaser. The company exists
+only to sell one Elderslie land parcel, then close. Real photos `drone-elderslie.jpg`
+(hero) and `elderslie.jpg`. No Instagram on this site.
+
+## Forms (Formspree, all live)
+
+Beaufort contact `mwvdydvq`; BBN Group contact + product enquiry `mpqgneze`;
+BBN Developers register-interest `xdarjwaq`.
+
+## DNS and email: be careful
+
+- `bbngroup.com.au` email is **Zoho Mail** and runs through Crazy Domains DNS. Records:
+  MX `mx.zoho.com` 10, `mx2.zoho.com` 20, `mx3.zoho.com` 50; TXT SPF
+  `v=spf1 include:zohomail.com ~all`; a `zoho-verification` TXT. Website A records
+  (apex and www) point to Netlify `75.2.60.5`.
+- **Never move bbngroup.com.au nameservers to Netlify** unless every Zoho record is
+  recreated there first, or company email stops. Deleting these records once took
+  email down.
+- The DKIM TXT is currently on the root host, where it does nothing. It belongs on the
+  selector host shown in the Zoho admin console (`<selector>._domainkey`).
+- .au registry rejects glue IPs for external nameservers: if nameservers are ever
+  changed at Crazy Domains, enter host names only.
+- In sandboxed environments raw DNS lookups can fail; DNS-over-HTTPS
+  (`https://dns.google/resolve?name=...&type=MX`) is reliable for checks.
+
+## Open items
+
+- Fix the one em dash in `beaufort-homes-website_8/index.html` (drag hint line).
+- Real photos for Burns Rd and Rutledge St builds.
+- Real Instagram URL for Beaufort, or remove the placeholder links.
+- Confirm reuse rights for the agency listing photos of 35 Farrington Pde.
+- Move the DKIM record to its correct host.
+- Google Search Console verification and sitemap submission for all three domains;
+  Google Business Profiles.
+- BBN Scaffolding site rebuild is ON HOLD. Do not start it unless Sushil asks.
