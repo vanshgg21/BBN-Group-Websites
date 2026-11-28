@@ -185,3 +185,62 @@ if (toggle) {
   addEventListener('resize', update, { passive: true });
   update();
 })();
+
+// ---------- project photo carousels (Projects page) ----------
+// Swipe and trackpad scrolling come free from CSS scroll-snap; this adds the
+// arrow buttons, arrow-key support and the "3 / 8" counter.
+
+// Which slide an arrow press should go to. step is -1 (previous) or +1 (next);
+// slides are numbered 0 to total - 1. Wraps around: next on the last photo
+// returns to the first, previous on the first goes to the last.
+function carouselTarget(current, total, step) {
+  return (current + step + total) % total;
+}
+
+(() => {
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('[data-carousel]').forEach(car => {
+    const track = car.querySelector('.car-track');
+    const count = car.querySelector('.car-count');
+    const total = track.children.length;
+    const current = () => Math.round(track.scrollLeft / track.clientWidth);
+
+    const goTo = index => track.scrollTo({
+      left: index * track.clientWidth,
+      behavior: reduceMotion ? 'auto' : 'smooth'
+    });
+    const move = step => goTo(carouselTarget(current(), total, step));
+
+    car.querySelector('.car-btn.prev').addEventListener('click', () => move(-1));
+    car.querySelector('.car-btn.next').addEventListener('click', () => move(1));
+    track.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+    });
+
+    let shown = 0; // the photo in view, remembered so a resize can return to it
+    let queued = false;
+    track.addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        shown = current();
+        count.textContent = `${shown + 1} / ${total}`;
+        queued = false;
+      });
+    }, { passive: true });
+
+    // Folding or unfolding a foldable (or rotating any phone) changes the photo
+    // width under the same scroll offset, which would leave the carousel between
+    // two photos. Jump straight back to the one that was showing.
+    if ('ResizeObserver' in window) {
+      let lastWidth = track.clientWidth;
+      new ResizeObserver(() => {
+        if (track.clientWidth === lastWidth) return;
+        lastWidth = track.clientWidth;
+        track.scrollTo({ left: shown * track.clientWidth, behavior: 'instant' });
+      }).observe(track);
+    }
+  });
+})();

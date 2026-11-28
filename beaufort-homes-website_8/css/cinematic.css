@@ -247,6 +247,7 @@
 .p-card .loc { color: var(--muted); font-size: 14.5px; margin-top: 4px; }
 
 .p-card .p-card-specs {
+  flex-wrap: wrap;
   display: flex;
   gap: 26px;
   margin-top: 20px;

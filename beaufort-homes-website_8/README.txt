@@ -26,11 +26,13 @@ THINGS TO REPLACE BEFORE LAUNCH
      form, and replace YOUR_FORM_ID in contact.html with your form's ID.
      Submissions then arrive at your email.
   2. PROJECTS: addresses and build types are real (from the NSW licence
-     register). The artwork (images/ph-*.svg) is still placeholder; swap
-     for real photos as they become available.
-  3. STATS on the home page (15+ homes, 4 under construction, 10+
-     suburbs) are derived from the licence register.
-  4. Instagram links point to "#". Add your real Instagram URL.
+     register). 70 Burns Rd (images/burns-70/, from the Beaufort Instagram
+     post) and 80 Rutledge St (images/rutledge/, from the Stone Real Estate
+     listing) have real photo carousels. PLACEHOLDER: 68 Burns Rd still uses
+     images/ph-1.svg until photos are supplied.
+  3. STATS on the home page (19+ homes delivered, 15 completed projects,
+     10+ suburbs) are counted from the completed-projects ledger.
+  4. Instagram links go to https://www.instagram.com/beaufort__homes/
 
 SEO / GOOGLE (already built in)
   - Each page has a unique title, meta description, canonical tag, Open

@@ -978,3 +978,31 @@ body.page-exit {
 .reel img:hover { transform: scale(1.02); }
 
 @media (max-width: 720px) { .reel img { height: 210px; } }
+
+/* ---------- foldable phones (iPhone Duo) and short landscape screens ----------
+   Duo viewports are roughly 466 x 678 folded and 626 x 890 unfolded (portrait),
+   and the page resizes live when it folds, so these rules are all fluid. */
+
+/* svh = the height left once Safari's toolbars show, so a hero fills the
+   visible screen on both the outer and inner display instead of hiding under them */
+@supports (min-height: 100svh) {
+  .hero { min-height: 100svh; }
+}
+
+/* sideways on a folded Duo (about 678 x 466) or any phone in landscape:
+   keep hero text clear of the logo bar and let the menu scroll if it must */
+@media (orientation: landscape) and (max-height: 540px) {
+  .hero { padding-top: 92px; padding-bottom: 36px; }
+  .hero-title { font-size: clamp(34px, 11vh, 64px); }
+  .hero-logo { max-height: 30vh; }
+  .hero-scroll { display: none; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 960px) {
+  .nav-links { overflow-y: auto; justify-content: safe center; }
+}
+
+/* unfolded Duo turned sideways (about 890 x 626): two columns, as on a laptop,
+   rather than a stretched phone layout */
+@media (min-width: 721px) and (max-width: 960px) and (orientation: landscape) {
+  .intro-grid, .about-grid, .contact-grid { grid-template-columns: 1fr 1fr; gap: 48px; }
+}

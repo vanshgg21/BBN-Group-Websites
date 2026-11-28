@@ -982,3 +982,183 @@ body.page-exit {
 /* sister-row: multiple group logos side by side */
 .sister-row { display: flex; justify-content: center; align-items: center; gap: 40px; flex-wrap: wrap; }
 .sister-mark img.bbng { height: 40px; }
+
+/* ---------- project photo carousel (inside .p-media) ---------- */
+
+.carousel .p-status { z-index: 2; }
+
+.car-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.car-track::-webkit-scrollbar { display: none; }
+.car-track:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+
+.carousel .car-track .ph {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scroll-snap-align: start;
+}
+/* zooming a slide inside a scroller would nudge its neighbours, so no hover zoom here */
+.project-row.visible:hover .carousel .ph { transform: scale(1); }
+
+.car-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 46px; height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(247, 245, 241, 0.86);
+  color: var(--charcoal);
+  font: 400 30px/1 var(--font-display);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 0.3s ease, color 0.3s ease, opacity 0.3s ease;
+}
+.car-btn.prev { left: 16px; }
+.car-btn.next { right: 16px; }
+.car-btn:hover, .car-btn:focus-visible { background: var(--red); color: var(--cream); }
+.car-btn:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+
+.car-count {
+  position: absolute;
+  right: 18px; bottom: 16px;
+  z-index: 2;
+  background: rgba(46, 50, 56, 0.72);
+  color: var(--cream);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  padding: 6px 11px;
+}
+
+/* on a mouse, arrows appear on hover; on touch they stay visible next to the swipe */
+@media (hover: hover) and (pointer: fine) {
+  .car-btn { opacity: 0; }
+  .carousel:hover .car-btn, .car-btn:focus-visible { opacity: 1; }
+}
+
+@media (max-width: 720px) {
+  .car-btn { width: 38px; height: 38px; font-size: 26px; }
+  .car-btn.prev { left: 10px; }
+  .car-btn.next { right: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-track { scroll-behavior: auto; }
+}
+
+/* ---------- status pills: Completed + For Sale / Sold ---------- */
+
+.p-pills {
+  position: absolute;
+  top: 20px; left: 20px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.p-pills .p-status { position: static; }
+.p-status.for-sale { background: var(--cream); color: var(--charcoal); }
+.p-status.sold {
+  background: var(--charcoal);
+  color: var(--cream);
+  box-shadow: inset 0 0 0 1px rgba(247, 245, 241, 0.35);
+}
+
+/* ---------- property facts row (beds / baths / cars / land) ---------- */
+
+.p-facts {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 34px;
+  margin-top: 24px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.p-facts li {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+}
+.p-facts .ico {
+  grid-row: span 2;
+  width: 24px; height: 24px;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p-facts b {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--charcoal);
+}
+.p-facts span {
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.p-facts-note {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 720px) {
+  .p-pills { top: 14px; left: 14px; }
+  .p-facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px 10px; }
+  .p-facts li { column-gap: 7px; }
+  .p-facts .ico { width: 20px; height: 20px; }
+  .p-facts b { font-size: 21px; }
+  .p-facts span { letter-spacing: 0.14em; }
+}
+
+/* ---------- foldable phones (iPhone Duo) and short landscape screens ----------
+   Duo viewports are roughly 466 x 678 folded and 626 x 890 unfolded (portrait),
+   and the page resizes live when it folds, so these rules are all fluid. */
+
+/* svh = the height left once Safari's toolbars show, so a hero fills the
+   visible screen on both the outer and inner display instead of hiding under them */
+@supports (min-height: 100svh) {
+  .hero { min-height: 100svh; }
+}
+
+/* sideways on a folded Duo (about 678 x 466) or any phone in landscape:
+   keep hero text clear of the logo bar and let the menu scroll if it must */
+@media (orientation: landscape) and (max-height: 540px) {
+  .hero { padding-top: 92px; padding-bottom: 36px; }
+  .hero-title { font-size: clamp(34px, 11vh, 64px); }
+  .hero-logo { max-height: 30vh; }
+  .hero-scroll { display: none; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 960px) {
+  .nav-links { overflow-y: auto; justify-content: safe center; }
+}
+
+/* unfolded Duo turned sideways (about 890 x 626): two columns, as on a laptop,
+   rather than a stretched phone layout */
+@media (min-width: 721px) and (max-width: 960px) and (orientation: landscape) {
+  .intro-grid, .about-grid, .contact-grid { grid-template-columns: 1fr 1fr; gap: 48px; }
+}
+@media (min-width: 721px) and (max-width: 960px) and (orientation: landscape) {
+  .project-row, .project-row.flip { grid-template-columns: 1fr 1fr; gap: 40px; padding: 56px 0; }
+  .project-row.flip .p-media { order: 2; }
+}

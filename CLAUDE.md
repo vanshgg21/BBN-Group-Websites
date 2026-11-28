@@ -1,7 +1,7 @@
 # BBN Group websites: briefing for Claude Code
 
 You are maintaining three live websites for **Sushil Gupta**, Managing Director of the
-BBN Group, Smithfield NSW (Sydney, Australia/Sydney time). Sushil is not a developer:
+BBN Group, and **Vansh Gupta**, CEO (all three sites list both under Leadership), Smithfield NSW (Sydney, Australia/Sydney time). Sushil is not a developer:
 speak plain English, explain outcomes rather than process, recommend a default and say
 why in a sentence or two. Full history and past decisions: `PROJECT-HISTORY.md`.
 
@@ -37,7 +37,7 @@ This repo is PUBLIC. Never commit secrets, passwords, tokens or private email ad
 
 - **No em dashes in site copy.** Sushil wants it to read human. Use commas, colons,
   full stops.
-- No LinkedIn anywhere. Instagram links on Beaufort are still `#` placeholders.
+- No LinkedIn anywhere. Beaufort's Instagram is https://www.instagram.com/beaufort__homes/
 - **BBN Group is SALES ONLY:** no hire or rental wording, no fax, no online purchasing,
   no stock quantities. The products page builds an enquiry list only.
 - Emails shown on sites: `info@bbngroup.com.au`, `sushil@bbngroup.com.au`. Do not add
@@ -69,10 +69,12 @@ This repo is PUBLIC. Never commit secrets, passwords, tokens or private email ad
 
 **Beaufort Homes** (`beaufort-homes-website_8/`): Home is an Apple-style cinematic
 scroll page (`css/cinematic.css`, `js/cinematic.js`, GSAP ScrollTrigger, desktop only
-via `gsap.matchMedia`). Hero video `videos/hero.mp4`. Projects page: "Currently
-building" (68 & 70 Burns Rd Kellyville; 80 Rutledge St Eastwood, placeholder art),
-35 Farrington Pde North Ryde highlight with real photos in `images/farrington/` and a
-`.reel` gallery, then a 12-row ledger (address / suburb / build type). Partnership and
+via `gsap.matchMedia`). Hero video `videos/hero.mp4`. Projects page: "Just
+completed" tiles, all marked Completed: 70 Burns Rd Kellyville and 80 Rutledge St
+Eastwood each have a `[data-carousel]` photo carousel (`images/burns-70/`,
+`images/rutledge/`); 68 Burns Rd still has placeholder art. Then the 35 Farrington Pde
+North Ryde highlight with real photos in `images/farrington/` and a `.reel` gallery,
+then a 15-row ledger (address / suburb / build type), newest first. Partnership and
 joint venture content was deliberately removed; do not reintroduce it.
 
 **BBN Group** (`bbn-group-website_2/`): trading name of BBN Universal Pty Ltd, a
@@ -111,9 +113,11 @@ BBN Developers register-interest `xdarjwaq`.
 ## Open items
 
 - Fix the one em dash in `beaufort-homes-website_8/index.html` (drag hint line).
-- Real photos for Burns Rd and Rutledge St builds.
-- Real Instagram URL for Beaufort, or remove the placeholder links.
-- Confirm reuse rights for the agency listing photos of 35 Farrington Pde.
+- Real photos for 68 Burns Rd (none found online in Nov 2026), plus its beds, baths and
+  cars: its tiles show only land (403 m2). Sale pills (For Sale / Sold) on each tile must
+  be updated by hand when a home sells.
+- Confirm reuse rights for agency listing photos: 35 Farrington Pde, 80 Rutledge St
+  (Stone Real Estate, watermarked) and 70 Burns Rd (from the Century 21 campaign).
 - Move the DKIM record to its correct host.
 - Google Search Console verification and sitemap submission for all three domains;
   Google Business Profiles.
