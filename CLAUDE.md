@@ -31,7 +31,10 @@ This repo is PUBLIC. Never commit secrets, passwords, tokens or private email ad
    `.words-in`, wait ~2s, for scroll-animated content. Look at the screenshots.
 4. **Ask Sushil before pushing.** These are live business sites.
 5. Commit with a plain-English message, push to `main`, then confirm the live URL
-   updated.
+   updated. Since Nov 2026 Netlify has built each push ("Completed") but not always
+   published it, even with auto publishing on. If the live site has not changed after
+   two minutes, open each project's Deploys page in Netlify, open the newest deploy and
+   click Publish deploy (only after the user has approved going live).
 
 ## Standards that must not slip
 
