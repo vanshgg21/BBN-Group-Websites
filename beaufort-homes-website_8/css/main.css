@@ -1162,3 +1162,11 @@ body.page-exit {
   .project-row, .project-row.flip { grid-template-columns: 1fr 1fr; gap: 40px; padding: 56px 0; }
   .project-row.flip .p-media { order: 2; }
 }
+
+/* tablets such as iPad (touch screen, 700px+ wide): keep the hero clear of the logo
+   bar and let the title shrink with the screen height, so the opening line is not
+   squeezed up against the navigation when the iPad is turned sideways */
+@media (hover: none) and (pointer: coarse) and (min-width: 700px) {
+  .hero { padding-top: 120px; padding-bottom: 70px; }
+  .hero-title { font-size: clamp(38px, min(7.5vw, 9vh), 96px); }
+}

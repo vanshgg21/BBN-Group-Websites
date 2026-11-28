@@ -8,7 +8,7 @@
   const mm = gsap.matchMedia();
 
   /* ================= DESKTOP CINEMATIC ================= */
-  mm.add('(min-width: 960px) and (prefers-reduced-motion: no-preference)', () => {
+  mm.add('(min-width: 960px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
 
     /* ---- 1. hero: pin, zoom video, dim, lift content ---- */
     const heroVideo = document.querySelector('.hero-media video');

@@ -149,7 +149,7 @@
 }
 
 /* desktop: pin the stage, stack items for crossfade */
-@media (min-width: 960px) {
+@media (min-width: 960px) and (hover: hover) and (pointer: fine) {
   .caps-ch { height: 560vh; }
   .caps-stage {
     position: sticky;
@@ -178,7 +178,7 @@
 }
 
 /* mobile / no-pin: simple list with divider */
-@media (max-width: 959px) {
+@media (max-width: 959px), (hover: none), (pointer: coarse) {
   .caps-body { grid-template-columns: 1fr; gap: 30px; }
   .caps-num, .caps-progress { display: none; }
   .cap-item { border-bottom: 1px solid rgba(247,245,241,0.14); }
@@ -285,7 +285,7 @@
 }
 
 /* mobile: native swipe */
-@media (max-width: 959px) {
+@media (max-width: 959px), (hover: none), (pointer: coarse) {
   .proj-track {
     overflow-x: auto;
     scroll-snap-type: x mandatory;

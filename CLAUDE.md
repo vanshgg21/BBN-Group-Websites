@@ -1,7 +1,7 @@
 # BBN Group websites: briefing for Claude Code
 
 You are maintaining three live websites for **Sushil Gupta**, Managing Director of the
-BBN Group, and **Vansh Gupta**, CEO (all three sites list both under Leadership), Smithfield NSW (Sydney, Australia/Sydney time). Sushil is not a developer:
+BBN Group, and **Vansh Gupta**, Marketing Creative Director (all three sites list both under Leadership), Smithfield NSW (Sydney, Australia/Sydney time). Sushil is not a developer:
 speak plain English, explain outcomes rather than process, recommend a default and say
 why in a sentence or two. Full history and past decisions: `PROJECT-HISTORY.md`.
 
@@ -71,8 +71,9 @@ This repo is PUBLIC. Never commit secrets, passwords, tokens or private email ad
 ## Per-site notes
 
 **Beaufort Homes** (`beaufort-homes-website_8/`): Home is an Apple-style cinematic
-scroll page (`css/cinematic.css`, `js/cinematic.js`, GSAP ScrollTrigger, desktop only
-via `gsap.matchMedia`). Hero video `videos/hero.mp4`. Projects page: "Just
+scroll page (`css/cinematic.css`, `js/cinematic.js`, GSAP ScrollTrigger, laptops and desktops only
+via `gsap.matchMedia`: wide screen plus a mouse or trackpad, so iPads and phones get the
+plain swipe layout). Hero video `videos/hero.mp4`. Projects page: "Just
 completed" tiles, all marked Completed: 70 Burns Rd Kellyville and 80 Rutledge St
 Eastwood each have a `[data-carousel]` photo carousel (`images/burns-70/`,
 `images/rutledge/`); 68 Burns Rd still has placeholder art. Then the 35 Farrington Pde
@@ -115,7 +116,6 @@ BBN Developers register-interest `xdarjwaq`.
 
 ## Open items
 
-- Fix the one em dash in `beaufort-homes-website_8/index.html` (drag hint line).
 - Real photos for 68 Burns Rd (none found online in Nov 2026), plus its beds, baths and
   cars: its tiles show only land (403 m2). Sale pills (For Sale / Sold) on each tile must
   be updated by hand when a home sells.
