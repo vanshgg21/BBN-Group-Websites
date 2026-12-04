@@ -267,3 +267,73 @@ a.cap-card:hover { background: #383E45; }
   .cat-jump { top: 64px; }
   .chip { min-height: 38px; padding: 8px 12px; }
 }
+
+/* category bar wraps instead of scrolling sideways, so every category is visible at
+   once and nobody has to scroll sideways with a mouse */
+.cat-jump { flex-wrap: wrap; overflow: visible; }
+.cat-jump a { flex: 0 1 auto; }
+@media (max-width: 720px) {
+  /* on phones the wrapped bar would cover too much of the screen if it stayed pinned */
+  .cat-jump { position: static; gap: 6px; }
+  .cat-jump a { padding: 9px 11px; font-size: 10.5px; letter-spacing: 0.12em; }
+}
+
+/* touch screens: bigger quantity buttons; slightly larger small labels everywhere */
+@media (hover: none), (pointer: coarse) {
+  .qty button { width: 40px; height: 40px; }
+  .qty input { height: 40px; }
+  .qty-sm button { width: 34px; height: 34px; }
+}
+.prod-tag { font-size: 10.5px; }
+.opt-label { font-size: 11px; }
+
+/* ---------- hot-dip galvanised switch (one card per product, finish chosen here) ---------- */
+.prod-finish { margin-top: 12px; }
+.galv-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 13px;
+  color: var(--charcoal);
+  cursor: pointer;
+  user-select: none;
+}
+.galv-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.galv-toggle .switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 38px; height: 22px;
+  border-radius: 999px;
+  background: var(--cream-deep);
+  border: 1px solid var(--line);
+  transition: background 0.2s, border-color 0.2s;
+}
+.galv-toggle .switch::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(23, 25, 29, 0.3);
+  transition: transform 0.2s;
+}
+.galv-toggle input:checked + .switch { background: var(--charcoal); border-color: var(--charcoal); }
+.galv-toggle input:checked + .switch::after { transform: translateX(16px); }
+.galv-toggle input:focus-visible + .switch { outline: 2px solid var(--red); outline-offset: 2px; }
+.finish-note { font-size: 12px; color: var(--muted); margin-top: 4px; min-height: 0; }
+.finish-note:empty { display: none; }
+
+.chip[disabled] {
+  cursor: not-allowed;
+  color: var(--muted);
+  background: transparent;
+  border-style: dashed;
+  opacity: 0.55;
+}
+.chip[disabled]:hover { border-color: var(--line); }
+
+@media (prefers-reduced-motion: reduce) {
+  .galv-toggle .switch, .galv-toggle .switch::after { transition: none; }
+}

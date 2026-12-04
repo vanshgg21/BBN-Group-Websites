@@ -52,8 +52,12 @@ This repo is PUBLIC. Never commit secrets, passwords, tokens or private email ad
 - Each footer cross-links the other two companies by LOGO (`.sister-row`).
 - Every page keeps its SEO head: unique title + description, canonical, Open Graph,
   Twitter, JSON-LD, `lang="en-AU"`. Keep `robots.txt` and `sitemap.xml` current.
-- Relative paths only. Vendor libraries locally (GSAP is in `js/vendor/`). Google
-  Fonts is the only external dependency.
+- Relative paths only. Vendor libraries locally (GSAP is in `js/vendor/`). The only
+  external services are Google Fonts and Cloudflare Web Analytics (cookieless). Every
+  page carries its site's beacon just before `</body>`; keep it on any new page.
+  Tokens (public by design): Beaufort `bafa4e117cff40edab2cdf1f355ac246`, BBN Group
+  `a16428caaa9c446a9d900d58a80f5455`, BBN Developers `33ea531a5e4a44809e677a5271a98a4a`.
+  Traffic is viewed in the Cloudflare dashboard under Analytics & Logs > Web Analytics.
 - All motion respects `prefers-reduced-motion`; mobile gets simplified layouts; custom
   cursor only on fine pointers. Real images get alt text.
 - Placeholders must be labelled as placeholders and listed in that site's README.txt.
@@ -79,19 +83,29 @@ plain swipe layout). Hero video `videos/hero.mp4`. Projects page: "Just
 completed" tiles, all marked Completed: 70 Burns Rd Kellyville and 80 Rutledge St
 Eastwood each have a `[data-carousel]` photo carousel (`images/burns-70/`,
 `images/rutledge/`); 68 Burns Rd still has placeholder art. Then the 35 Farrington Pde
-North Ryde highlight with real photos in `images/farrington/` and a `.reel` gallery,
-then a 15-row ledger (address / suburb / build type), newest first. Partnership and
+North Ryde highlight (10-photo carousel, `images/farrington/`), then "More completed
+homes": a grid of 7 cards with carousels (`images/projects/<slug>/`, photos from the
+realestate.com.au sale listings, Dec 2026), then a 15-row ledger, newest first.
+No sideways scrolling anywhere: carousels and strips use arrow buttons
+(`[data-carousel]`, `[data-arrows]` in js/main.js). The home page project showcase is
+pinned on laptops with a pause before and after it slides; other devices get arrows. Partnership and
 joint venture content was deliberately removed; do not reintroduce it.
 
 **BBN Group** (`bbn-group-website_2/`): trading name of BBN Universal Pty Ltd, a
 scaffolding wholesaler. Products live ONLY in the `CATALOGUE` array in
-`js/catalogue-data.js` (9 categories, 62 products, rebuilt Dec 2026 from the warehouse
+`js/catalogue-data.js` (9 categories, 56 products, rebuilt Dec 2026 from the warehouse
 stock take and delivery docket). Each product lists the sizes or types it comes in
 (`pick` + `options`); the page shows them as buttons and NEVER shows stock quantities.
+Galvanised versions are NOT separate cards: `galv` (and optional `std`) adds a
+"Hot-dip galvanised" switch that fades sizes not made in that finish; the enquiry line
+then ends ", Galvanised".
 `js/products.js` is page logic only and builds everything with DOM methods and
 textContent (keep it that way: no innerHTML with data). Photos are
 `images/products/<photo>.jpg` named in each entry; `photo: null` shows labelled
-placeholder art (listed in README.txt). The enquiry cart is in-memory (no localStorage),
+placeholder art (listed in README.txt).
+Product photos come from BBN Group's supplier Qingdao WanchengTai
+(scaffoldmfg.com), used with their permission (confirmed by Vansh Gupta, Dec 2026).
+Never use other companies' website photos without written permission. The enquiry cart is in-memory (no localStorage),
 lists lines like "20 x Transoms, 1.2m" and posts them to Formspree. Hero video `videos/hero.mp4`. Logo `images/bbng-logo.svg` is traced from the
 real business card artwork; do not redraw it.
 
@@ -126,7 +140,11 @@ BBN Developers register-interest `xdarjwaq`.
   cars: its tiles show only land (403 m2). Sale pills (For Sale / Sold) on each tile must
   be updated by hand when a home sells.
 - Confirm reuse rights for agency listing photos: 35 Farrington Pde, 80 Rutledge St
-  (Stone Real Estate, watermarked) and 70 Burns Rd (from the Century 21 campaign).
+  (Stone Real Estate, watermarked), 70 Burns Rd (Century 21 campaign), and the Dec 2026
+  gallery: 20 Brahman Rd (Manor), 14 Wirrah St, 26 Old Trafford Cres (Starr Partners),
+  10 Brahman Rd (Ray White TJG), 19 Barcom St (LJ Hooker), 16 Jemima St (Blossom
+  Properties), 11 Hart St (Maison Bridge). No photos exist online for 18 Exmoor St,
+  68 Burns Rd, 12 and 14 Brahman Rd.
 - Move the DKIM record to its correct host.
 - Google Search Console verification and sitemap submission for all three domains;
   Google Business Profiles.

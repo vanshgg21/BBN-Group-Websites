@@ -250,3 +250,33 @@ function carouselTarget(current, total, step) {
     }
   });
 })();
+
+// ---------- arrow controls for sideways strips ----------
+// <div data-arrows="trackId"> with buttons data-dir="-1|1" moves the strip by one card,
+// so nobody needs to scroll sideways with a mouse.
+(() => {
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-arrows]').forEach(controls => {
+    const track = document.getElementById(controls.dataset.arrows);
+    if (!track) return;
+    const buttons = controls.querySelectorAll('[data-dir]');
+    const step = () => {
+      const first = track.firstElementChild;
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return first ? first.getBoundingClientRect().width + gap : track.clientWidth;
+    };
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth - 2;
+      buttons.forEach(b => {
+        const atEnd = Number(b.dataset.dir) < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= max;
+        b.setAttribute('aria-disabled', atEnd ? 'true' : 'false');
+      });
+    };
+    buttons.forEach(b => b.addEventListener('click', () => {
+      track.scrollBy({ left: Number(b.dataset.dir) * step(), behavior: reduceMotion ? 'auto' : 'smooth' });
+    }));
+    track.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update, { passive: true });
+    update();
+  });
+})();

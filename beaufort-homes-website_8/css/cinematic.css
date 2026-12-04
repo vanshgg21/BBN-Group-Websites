@@ -308,3 +308,40 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+
+/* laptops: the pinned showcase fills exactly one screen and the cards shrink with
+   the screen height, so card details are never cut off while the strip slides */
+@media (min-width: 960px) and (hover: hover) and (pointer: fine) {
+  .proj-stage {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 84px; /* clear of the fixed navigation bar */
+  }
+  .proj-head { padding: 0 48px 30px; }
+  .proj-track { padding-bottom: 24px; }
+  .p-card { width: min(560px, 78vw, max(340px, calc((100vh - 480px) * 1.6))); }
+  .p-card .p-card-body { padding: 22px 28px 24px; }
+  .p-card h3 { font-size: clamp(24px, 3.4vh, 32px); }
+}
+
+/* the scroll story moves the strip on laptops, so its arrows are only for other devices;
+   the "keep scrolling" hint is only true on laptops */
+@media (min-width: 960px) and (hover: hover) and (pointer: fine) {
+  .proj-ch .track-arrows { display: none; }
+}
+@media (max-width: 959px), (hover: none), (pointer: coarse) {
+  .proj-ch .drag-hint { display: none; }
+  .proj-track { scrollbar-width: none; }
+  .proj-track::-webkit-scrollbar { display: none; }
+}
+
+/* phones: the three big stats stack instead of sitting side by side. Side by side they
+   needed about 400px, which made the whole home page wider than most phones and pushed
+   the menu button off screen */
+@media (max-width: 720px) {
+  .stats-ch { grid-template-columns: 1fr; gap: 0; padding: 60px 24px 80px; }
+  .stat-big { padding-top: 30px; }
+  .stat-big .num { font-size: clamp(52px, 16vw, 72px); }
+}

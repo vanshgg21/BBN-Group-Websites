@@ -76,18 +76,22 @@
     const stage = document.querySelector('.proj-stage');
     if (track && stage) {
       const getDist = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
-      gsap.to(track, {
-        x: () => -getDist(),
-        ease: 'none',
+      // Pin, then pause on the first cards before sliding, and pause again on the
+      // last card, so every card is read in full before anything moves sideways.
+      const HOLD_START = 0.35, HOLD_END = 0.2; // in track-widths of scroll
+      gsap.timeline({
         scrollTrigger: {
           trigger: '.proj-ch',
           start: 'top top',
-          end: () => '+=' + (getDist() + window.innerHeight * 0.2),
+          end: () => '+=' + Math.round(getDist() * (1 + HOLD_START + HOLD_END) + window.innerHeight * 0.3),
           pin: true,
           scrub: 0.6,
           invalidateOnRefresh: true,
         }
-      });
+      })
+        .to({}, { duration: HOLD_START })
+        .to(track, { x: () => -getDist(), ease: 'none', duration: 1 })
+        .to({}, { duration: HOLD_END });
     }
 
     /* ---- 6. CTA: gentle parallax rise ---- */

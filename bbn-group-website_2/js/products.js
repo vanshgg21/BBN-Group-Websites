@@ -54,15 +54,68 @@
     if (!item.options.length) return null;
     var label = el('p', { className: 'opt-label', id: cardId + '-opt', text: item.pick + 's available' });
     var group = el('div', { className: 'opt-chips', role: 'radiogroup', 'aria-labelledby': cardId + '-opt' });
-    var only = item.options.length === 1; // a single size is chosen for the customer
     item.options.forEach(function (opt, i) {
       group.appendChild(el('button', {
         type: 'button', className: 'chip', role: 'radio',
-        'aria-checked': only ? 'true' : 'false', tabindex: i === 0 ? '0' : '-1',
+        'aria-checked': 'false', tabindex: i === 0 ? '0' : '-1',
         'data-value': opt, text: opt
       }));
     });
     return el('div', { className: 'prod-options' }, [label, group]);
+  }
+
+  /* ---------- galvanised finish: one switch per card instead of a separate card ---------- */
+  function stdOptions(item) { return item.std || item.options; }
+  function galvOptions(item) { return item.galv === true ? item.options : (item.galv || []); }
+  function isGalvOn(cardNode) {
+    var box = cardNode.querySelector('.galv-check');
+    return !!(box && box.checked);
+  }
+
+  function finishSwitch(item, cardId) {
+    if (!item.galv) return null;
+    return el('div', { className: 'prod-finish' }, [
+      el('label', { className: 'galv-toggle' }, [
+        el('input', { type: 'checkbox', className: 'galv-check', 'aria-describedby': cardId + '-finish' }),
+        el('span', { className: 'switch', 'aria-hidden': 'true' }),
+        el('span', { className: 'galv-text', text: 'Hot-dip galvanised' })
+      ]),
+      el('p', { className: 'finish-note', id: cardId + '-finish' })
+    ]);
+  }
+
+  // Fade the sizes that do not come in the chosen finish, keep a valid choice selected
+  // (or none), and explain the faded ones in a short note.
+  function applyFinish(cardNode) {
+    var item = cardNode._item;
+    var galvOn = isGalvOn(cardNode);
+    var allowed = galvOn ? galvOptions(item) : stdOptions(item);
+    var chips = Array.prototype.slice.call(cardNode.querySelectorAll('.chip'));
+    var dropped = false;
+    chips.forEach(function (chip) {
+      var ok = allowed.indexOf(chip.getAttribute('data-value')) !== -1;
+      chip.disabled = !ok;
+      chip.setAttribute('aria-disabled', ok ? 'false' : 'true');
+      if (!ok && chip.getAttribute('aria-checked') === 'true') { chip.setAttribute('aria-checked', 'false'); dropped = true; }
+    });
+    var enabled = chips.filter(function (c) { return !c.disabled; });
+    if (enabled.length === 1) enabled[0].setAttribute('aria-checked', 'true');
+    var checked = enabled.filter(function (c) { return c.getAttribute('aria-checked') === 'true'; })[0];
+    chips.forEach(function (c) { c.tabIndex = -1; });
+    if (checked || enabled[0]) (checked || enabled[0]).tabIndex = 0;
+
+    var note = cardNode.querySelector('.finish-note');
+    if (note) {
+      var noun = item.pick.toLowerCase() + 's';
+      note.textContent = enabled.length === chips.length ? ''
+        : galvOn ? 'Faded ' + noun + ' are not made galvanised.'
+        : 'Faded ' + noun + ' come galvanised only.';
+    }
+    if (dropped) {
+      var hint = cardNode.querySelector('.opt-hint');
+      hint.textContent = 'That ' + item.pick.toLowerCase() + ' is not available ' + (galvOn ? 'galvanised' : 'ungalvanised') + '. Choose another.';
+      hint.classList.add('warn');
+    }
   }
 
   function card(item, cardId) {
@@ -80,10 +133,11 @@
 
     var node = el('article', { className: 'prod-card reveal', id: cardId }, [
       media,
-      el('div', { className: 'prod-body' }, [el('h3', { text: item.name }), optionPicker(item, cardId), hint]),
+      el('div', { className: 'prod-body' }, [el('h3', { text: item.name }), optionPicker(item, cardId), finishSwitch(item, cardId), hint]),
       el('div', { className: 'prod-actions' }, [qty, add])
     ]);
     node._item = item;
+    applyFinish(node);
     return node;
   }
 
@@ -109,6 +163,7 @@
 
   /* ---------- choosing a size or type ---------- */
   function selectChip(chip) {
+    if (chip.disabled) return;
     var group = chip.parentElement;
     group.querySelectorAll('.chip').forEach(function (c) {
       var on = c === chip;
@@ -120,7 +175,7 @@
     hint.classList.remove('warn');
   }
   function chosenOption(cardNode) {
-    var on = cardNode.querySelector('.chip[aria-checked="true"]');
+    var on = cardNode.querySelector('.chip[aria-checked="true"]:not([disabled])');
     return on ? on.getAttribute('data-value') : null;
   }
 
@@ -178,9 +233,12 @@
     var input = cardNode.querySelector('.qty input');
     var qty = clampQty(input.value);
     input.value = qty;
-    var key = option ? item.name + ', ' + option : item.name;
+    var galvanised = isGalvOn(cardNode) || item.tag === 'Galvanised';
+    var key = [item.name, option, galvanised ? 'Galvanised' : null].filter(Boolean).join(', ');
     enquiry[key] = Math.min((enquiry[key] || 0) + qty, MAX_QTY);
-    hint.textContent = qty + ' x ' + (option || item.name) + ' added.';
+    hint.classList.remove('warn');
+    var added = [option, galvanised ? 'galvanised' : null].filter(Boolean).join(', ') || item.name;
+    hint.textContent = qty + ' x ' + added + ' added.';
     button.textContent = 'Added ✓';
     setTimeout(function () { button.textContent = 'Add to Enquiry'; }, 1200);
     refresh();
@@ -209,13 +267,15 @@
     var keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
     if (!(e.key in keys)) return;
     e.preventDefault();
-    var chips = Array.prototype.slice.call(chip.parentElement.querySelectorAll('.chip'));
+    var chips = Array.prototype.slice.call(chip.parentElement.querySelectorAll('.chip:not([disabled])'));
+    if (!chips.length) return;
     var next = chips[(chips.indexOf(chip) + keys[e.key] + chips.length) % chips.length];
     selectChip(next);
     next.focus();
   });
 
   mount.addEventListener('change', function (e) {
+    if (e.target.matches('.galv-check')) applyFinish(e.target.closest('.prod-card'));
     if (e.target.matches('.qty input')) e.target.value = clampQty(e.target.value);
   });
 

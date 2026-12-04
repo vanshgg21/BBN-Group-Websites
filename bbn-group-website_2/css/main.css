@@ -1029,3 +1029,37 @@ body.page-exit {
   .hero { padding-top: 120px; padding-bottom: 70px; }
   .hero-title { font-size: clamp(38px, min(7.5vw, 9vh), 96px); }
 }
+
+/* ---------- every device: spacing fixes from the December 2026 device audit ---------- */
+
+/* the hero always starts below the fixed logo bar and its title scales with the
+   screen height, so short laptops (1280x720, 1366x768) and small phones (iPhone SE)
+   never tuck the opening line under the navigation */
+.hero { padding-top: 104px; padding-bottom: 64px; }
+.hero-title { font-size: clamp(38px, min(7.5vw, 11vh), 96px); }
+
+/* phones: the "Scroll" hint collided with the main button, and a swipe needs no hint */
+@media (max-width: 720px) {
+  .hero-scroll { display: none; }
+}
+
+/* very narrow phones (iPhone SE, small Androids, folded Galaxy Fold): stats stack */
+@media (max-width: 420px) {
+  .stat-row { grid-template-columns: 1fr; }
+}
+
+/* status badges and similar small caps stay readable on small screens */
+.p-status { font-size: 11.5px; }
+
+/* touch screens: links in the footer and inline text links get a finger-sized tap area */
+@media (hover: none), (pointer: coarse) {
+  .f-links a { display: inline-block; padding: 12px 6px; }
+  .text-link { display: inline-block; padding-top: 12px; padding-bottom: 12px; }
+  .sister-mark { padding: 6px; }
+}
+
+/* touch screens: finger-sized tap areas without changing how things look */
+@media (hover: none), (pointer: coarse) {
+  .nav-toggle::after { content: ""; position: absolute; inset: -12px -9px; }
+  .nav-links.open a { display: inline-block; padding: 10px 16px; }
+}

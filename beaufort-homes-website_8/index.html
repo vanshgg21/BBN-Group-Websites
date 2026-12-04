@@ -131,7 +131,7 @@
         <p class="label">Featured Work</p>
         <h2 class="display" style="font-size:clamp(34px,4.6vw,58px); margin-top:14px;">Selected projects</h2>
       </div>
-      <div class="proj-track">
+      <div class="proj-track" id="projTrack">
         <article class="p-card">
           <div class="p-card-media">
             <div class="p-pills">
@@ -215,8 +215,12 @@
           </div>
         </article>
       </div>
+      <div class="track-arrows" data-arrows="projTrack">
+        <button type="button" class="track-btn" data-dir="-1" aria-label="Previous project">&#8249;</button>
+        <button type="button" class="track-btn" data-dir="1" aria-label="Next project">&#8250;</button>
+      </div>
     </div>
-    <p class="drag-hint" aria-hidden="true">Scroll or swipe: the portfolio moves with you</p>
+    <p class="drag-hint" aria-hidden="true">Keep scrolling: the portfolio moves with you</p>
   </section>
 
   <!-- CHAPTER 6 · INVITATION -->
@@ -252,5 +256,7 @@
   <script src="js/vendor/ScrollTrigger.min.js"></script>
   <script src="js/main.js"></script>
   <script src="js/cinematic.js"></script>
+  <!-- Cloudflare Web Analytics (cookieless visitor counts) -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bafa4e117cff40edab2cdf1f355ac246"}'></script>
 </body>
 </html>

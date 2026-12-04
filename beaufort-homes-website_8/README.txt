@@ -30,6 +30,9 @@ THINGS TO REPLACE BEFORE LAUNCH
      post) and 80 Rutledge St (images/rutledge/, from the Stone Real Estate
      listing) have real photo carousels. PLACEHOLDER: 68 Burns Rd still uses
      images/ph-1.svg until photos are supplied.
+     A "More completed homes" gallery shows 7 more homes, each with a photo
+     carousel (images/projects/<slug>/, from the realestate.com.au sale
+     listings). Agency watermarks are kept; reuse rights still to confirm.
   3. STATS on the home page (19+ homes delivered, 15 completed projects,
      10+ suburbs) are counted from the completed-projects ledger.
   4. Instagram links go to https://www.instagram.com/beaufort__homes/
