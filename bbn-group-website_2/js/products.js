@@ -1,75 +1,130 @@
-// BBN Group — product catalogue + enquiry builder
-// Product data migrated from the previous bbngroup.com.au site.
-
-var CATALOGUE = [
-  { id: 'forged-clamps', name: 'Forged Clamps', blurb: 'Drop forged couplers for structural scaffold connections.', items: [
-    'Double Coupler', 'Dual Purpose Double Coupler', 'Dual Purpose Swivel Coupler',
-    'Forged Girder Coupler', 'Putlog Coupler', 'Swivel Coupler'
-  ]},
-  { id: 'pressed-steel-clamps', name: 'Pressed Steel Clamps', blurb: 'Pressed couplers and pins for general connections.', items: [
-    'Fencing Coupler', 'Joint Pin'
-  ]},
-  { id: 'quick-lock-system', name: 'Quick Lock System', blurb: 'Fast modular scaffolding components.', items: [
-    '1 Board Hop-Up', '2 Board Hop-Up', 'Braces', 'Ledger', 'Tie Bar', 'Transom', 'Vertical Standard'
-  ]},
-  { id: 'jacks-base-plates', name: 'Jacks & Base Plates', blurb: 'Founding and tying hardware for every scaffold.', items: [
-    'Adjustable Jacks (Pipe OD 38mm)', 'Base Plates', 'Wall Tie Bracket'
-  ]},
-  { id: 'props-column-clamps', name: 'Props & Column Clamps', blurb: 'Structural support for formwork and slabs.', items: [
-    'Column Clamp', 'Props'
-  ]},
-  { id: 'steel-boards', name: 'Steel Boards', blurb: 'Durable steel working platforms.', items: [
-    'Internal Corner Panel', 'Steel Boards'
-  ]},
-  { id: 'special-products', name: 'Special Products', blurb: 'Specialised components and accessories.', items: [
-    'Aluminium Claw', 'Aluminium Spigot', 'Casted Ring Nut', 'Forged Ring Bolt', 'Forged Wedge',
-    'Frame Ring', 'Pallet Bowl', 'Pig Tails', 'Ready Lock Transom', 'Scaffolding Leather Kit',
-    'Steel Pallet', 'Tension Pin', 'Toe Board Bracket', 'Universal Bracket', 'Universal Sleeve'
-  ]},
-  { id: 'fencing-site-supplies', name: 'Fencing & Site Supplies', blurb: 'Temporary fencing and consumables for site.', items: [
-    'Temporary Fence', 'Clamps for Fencing', 'Fence Panel Shoes', 'Shade Cloth', 'Uni-Mesh',
-    'MIG Wire', 'Tie Wire', 'Steel Strapping'
-  ]}
-];
+// BBN Group: product catalogue rendering + enquiry builder.
+// The product range itself lives in js/catalogue-data.js (CATALOGUE).
+// Everything is built with DOM methods and textContent (never innerHTML with
+// data), so nothing in the catalogue or the enquiry list can inject markup.
 
 (function () {
+  if (typeof CATALOGUE === 'undefined') return;
+
   var mount = document.getElementById('catalogue');
-  var enquiry = {}; // name -> qty
+  var MAX_QTY = 9999;
+  // "Product, option" -> quantity. No prototype, so names like "constructor" are plain keys.
+  var enquiry = Object.create(null);
 
-  /* ---------- render catalogue ---------- */
-  function slug(n) {
-    return n.toLowerCase().replace(/[()]/g, '').replace(/\s+/g, '-');
-  }
-  var html = '';
-  CATALOGUE.forEach(function (cat) {
-    html += '<div class="cat-block" id="' + cat.id + '">';
-    html += '<div class="cat-head reveal"><p class="label">' + cat.name + '</p><p class="cat-blurb">' + cat.blurb + '</p></div>';
-    html += '<div class="prod-grid">';
-    cat.items.forEach(function (name) {
-      var safe = name.replace(/"/g, '&quot;');
-      html += '<article class="prod-card reveal">' +
-        '<div class="prod-media"><img src="images/products/' + slug(name) + '.jpg" alt="' + safe + '" loading="lazy" onerror="this.src=\'images/product-ph.svg\'"></div>' +
-        '<h3>' + name + '</h3>' +
-        '<div class="prod-actions">' +
-          '<div class="qty"><button type="button" class="q-minus" aria-label="Decrease quantity">−</button>' +
-          '<input type="number" min="1" max="9999" value="1" aria-label="Quantity for ' + safe + '">' +
-          '<button type="button" class="q-plus" aria-label="Increase quantity">+</button></div>' +
-          '<button type="button" class="add-btn" data-name="' + safe + '">Add to Enquiry</button>' +
-        '</div></article>';
+  /* ---------- small DOM helpers ---------- */
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      if (key === 'text') node.textContent = attrs[key];
+      else if (key === 'className') node.className = attrs[key];
+      else node.setAttribute(key, attrs[key]);
     });
-    html += '</div></div>';
-  });
-  mount.insertAdjacentHTML('beforeend', html);
+    (children || []).forEach(function (child) { if (child) node.appendChild(child); });
+    return node;
+  }
+  function clampQty(value) {
+    var n = parseInt(value, 10);
+    if (!isFinite(n) || n < 1) return 1;
+    return Math.min(n, MAX_QTY);
+  }
 
-  // observe the newly added reveal elements (main.js ran before us)
-  var io2 = new IntersectionObserver(function (entries) {
+  /* ---------- category jump bar ---------- */
+  var jump = el('nav', { className: 'cat-jump', 'aria-label': 'Product categories' });
+  CATALOGUE.forEach(function (cat) {
+    jump.appendChild(el('a', { href: '#' + cat.id, text: cat.name }));
+  });
+  mount.appendChild(jump);
+
+  /* ---------- product cards ---------- */
+  function photoFor(item) {
+    var img = el('img', { loading: 'lazy', width: '800', height: '600' });
+    if (item.photo) {
+      img.src = 'images/products/' + item.photo + '.jpg';
+      img.alt = item.name;
+      img.addEventListener('error', function () { img.src = 'images/product-ph.svg'; img.alt = item.name + ', photo to come'; }, { once: true });
+    } else {
+      img.src = 'images/product-ph.svg';
+      img.alt = item.name + ', photo to come';
+      img.className = 'is-placeholder';
+    }
+    return img;
+  }
+
+  function optionPicker(item, cardId) {
+    if (!item.options.length) return null;
+    var label = el('p', { className: 'opt-label', id: cardId + '-opt', text: item.pick + 's available' });
+    var group = el('div', { className: 'opt-chips', role: 'radiogroup', 'aria-labelledby': cardId + '-opt' });
+    var only = item.options.length === 1; // a single size is chosen for the customer
+    item.options.forEach(function (opt, i) {
+      group.appendChild(el('button', {
+        type: 'button', className: 'chip', role: 'radio',
+        'aria-checked': only ? 'true' : 'false', tabindex: i === 0 ? '0' : '-1',
+        'data-value': opt, text: opt
+      }));
+    });
+    return el('div', { className: 'prod-options' }, [label, group]);
+  }
+
+  function card(item, cardId) {
+    var media = el('div', { className: 'prod-media' }, [photoFor(item)]);
+    if (item.tag) media.appendChild(el('span', { className: 'prod-tag tag-' + item.tag.toLowerCase(), text: item.tag }));
+
+    var qtyInput = el('input', { type: 'number', min: '1', max: String(MAX_QTY), value: '1', inputmode: 'numeric', 'aria-label': 'Quantity of ' + item.name });
+    var qty = el('div', { className: 'qty' }, [
+      el('button', { type: 'button', className: 'q-minus', 'aria-label': 'Decrease quantity', text: '−' }),
+      qtyInput,
+      el('button', { type: 'button', className: 'q-plus', 'aria-label': 'Increase quantity', text: '+' })
+    ]);
+    var add = el('button', { type: 'button', className: 'add-btn', text: 'Add to Enquiry' });
+    var hint = el('p', { className: 'opt-hint', role: 'status', 'aria-live': 'polite' });
+
+    var node = el('article', { className: 'prod-card reveal', id: cardId }, [
+      media,
+      el('div', { className: 'prod-body' }, [el('h3', { text: item.name }), optionPicker(item, cardId), hint]),
+      el('div', { className: 'prod-actions' }, [qty, add])
+    ]);
+    node._item = item;
+    return node;
+  }
+
+  CATALOGUE.forEach(function (cat) {
+    var grid = el('div', { className: 'prod-grid' });
+    cat.items.forEach(function (item, i) { grid.appendChild(card(item, cat.id + '-' + i)); });
+    mount.appendChild(el('div', { className: 'cat-block', id: cat.id }, [
+      el('div', { className: 'cat-head reveal' }, [
+        el('p', { className: 'label', text: cat.name }),
+        el('p', { className: 'cat-blurb', text: cat.blurb })
+      ]),
+      grid
+    ]));
+  });
+
+  // reveal animation for the cards just added (main.js ran before us)
+  var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add('visible'); io2.unobserve(e.target); }
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
     });
   }, { threshold: 0.08 });
-  mount.querySelectorAll('.reveal').forEach(function (el) { io2.observe(el); });
+  mount.querySelectorAll('.reveal').forEach(function (node) { io.observe(node); });
 
-  /* ---------- enquiry state ---------- */
+  /* ---------- choosing a size or type ---------- */
+  function selectChip(chip) {
+    var group = chip.parentElement;
+    group.querySelectorAll('.chip').forEach(function (c) {
+      var on = c === chip;
+      c.setAttribute('aria-checked', on ? 'true' : 'false');
+      c.tabIndex = on ? 0 : -1;
+    });
+    var hint = chip.closest('.prod-card').querySelector('.opt-hint');
+    hint.textContent = '';
+    hint.classList.remove('warn');
+  }
+  function chosenOption(cardNode) {
+    var on = cardNode.querySelector('.chip[aria-checked="true"]');
+    return on ? on.getAttribute('data-value') : null;
+  }
+
+  /* ---------- enquiry drawer ---------- */
   var fab = document.getElementById('enquiryFab');
   var fabCount = document.getElementById('fabCount');
   var drawer = document.getElementById('enquiryDrawer');
@@ -77,85 +132,114 @@ var CATALOGUE = [
   var itemsEl = document.getElementById('drawerItems');
   var itemsField = document.getElementById('itemsField');
 
-  function count() {
-    return Object.keys(enquiry).length;
+  function count() { return Object.keys(enquiry).length; }
+
+  function drawerRow(key) {
+    return el('div', { className: 'drawer-row' }, [
+      el('span', { className: 'dr-name', text: key }),
+      el('div', { className: 'qty qty-sm' }, [
+        el('button', { type: 'button', className: 'dq-minus', 'data-key': key, 'aria-label': 'Decrease ' + key, text: '−' }),
+        el('span', { className: 'dr-qty', text: String(enquiry[key]) }),
+        el('button', { type: 'button', className: 'dq-plus', 'data-key': key, 'aria-label': 'Increase ' + key, text: '+' })
+      ]),
+      el('button', { type: 'button', className: 'dr-remove', 'data-key': key, 'aria-label': 'Remove ' + key, text: '×' })
+    ]);
+  }
+
+  function emptyNote(text, isWarning) {
+    var p = el('p', { className: 'drawer-empty', text: text });
+    if (isWarning) p.style.color = 'var(--red)';
+    return p;
   }
 
   function refresh() {
     var n = count();
     fab.hidden = n === 0 && drawer.getAttribute('aria-hidden') === 'true';
-    fabCount.textContent = n;
-    if (n === 0) {
-      itemsEl.innerHTML = '<p class="drawer-empty">No items yet. Add products from the catalogue.</p>';
-    } else {
-      var rows = '';
-      Object.keys(enquiry).forEach(function (name) {
-        var safe = name.replace(/"/g, '&quot;');
-        rows += '<div class="drawer-row">' +
-          '<span class="dr-name">' + name + '</span>' +
-          '<div class="qty qty-sm"><button type="button" class="dq-minus" data-name="' + safe + '" aria-label="Decrease">−</button>' +
-          '<span class="dr-qty">' + enquiry[name] + '</span>' +
-          '<button type="button" class="dq-plus" data-name="' + safe + '" aria-label="Increase">+</button></div>' +
-          '<button type="button" class="dr-remove" data-name="' + safe + '" aria-label="Remove ' + safe + '">×</button>' +
-          '</div>';
-      });
-      itemsEl.innerHTML = rows;
-    }
-    itemsField.value = Object.keys(enquiry).map(function (name) {
-      return enquiry[name] + ' x ' + name;
-    }).join('\n');
+    fabCount.textContent = String(n);
+    itemsEl.replaceChildren();
+    if (n === 0) itemsEl.appendChild(emptyNote('No items yet. Add products from the catalogue.'));
+    else Object.keys(enquiry).forEach(function (key) { itemsEl.appendChild(drawerRow(key)); });
+    itemsField.value = Object.keys(enquiry).map(function (key) { return enquiry[key] + ' x ' + key; }).join('\n');
   }
 
-  function openDrawer() {
-    drawer.setAttribute('aria-hidden', 'false');
-    veil.hidden = false;
+  function openDrawer() { drawer.setAttribute('aria-hidden', 'false'); veil.hidden = false; refresh(); }
+  function closeDrawer() { drawer.setAttribute('aria-hidden', 'true'); veil.hidden = true; refresh(); }
+
+  function addToEnquiry(cardNode, button) {
+    var item = cardNode._item;
+    var option = chosenOption(cardNode);
+    var hint = cardNode.querySelector('.opt-hint');
+    if (item.options.length && !option) {
+      hint.textContent = 'Choose a ' + item.pick.toLowerCase() + ' first.';
+      hint.classList.add('warn');
+      cardNode.querySelector('.chip').focus();
+      return;
+    }
+    var input = cardNode.querySelector('.qty input');
+    var qty = clampQty(input.value);
+    input.value = qty;
+    var key = option ? item.name + ', ' + option : item.name;
+    enquiry[key] = Math.min((enquiry[key] || 0) + qty, MAX_QTY);
+    hint.textContent = qty + ' x ' + (option || item.name) + ' added.';
+    button.textContent = 'Added ✓';
+    setTimeout(function () { button.textContent = 'Add to Enquiry'; }, 1200);
     refresh();
-  }
-  function closeDrawer() {
-    drawer.setAttribute('aria-hidden', 'true');
-    veil.hidden = true;
-    refresh();
+    fab.hidden = false;
+    fab.classList.add('pulse');
+    setTimeout(function () { fab.classList.remove('pulse'); }, 500);
   }
 
   /* ---------- events ---------- */
   mount.addEventListener('click', function (e) {
-    var t = e.target;
+    var t = e.target.closest('button');
+    if (!t) return;
+    var cardNode = t.closest('.prod-card');
+    if (t.classList.contains('chip')) selectChip(t);
     if (t.classList.contains('q-minus') || t.classList.contains('q-plus')) {
-      var input = t.parentElement.querySelector('input');
-      var v = parseInt(input.value, 10) || 1;
-      input.value = Math.max(1, v + (t.classList.contains('q-plus') ? 1 : -1));
+      var input = cardNode.querySelector('.qty input');
+      input.value = clampQty(clampQty(input.value) + (t.classList.contains('q-plus') ? 1 : -1));
     }
-    if (t.classList.contains('add-btn')) {
-      var name = t.getAttribute('data-name');
-      var qty = parseInt(t.parentElement.querySelector('input').value, 10) || 1;
-      enquiry[name] = (enquiry[name] || 0) + qty;
-      t.textContent = 'Added ✓';
-      setTimeout(function () { t.textContent = 'Add to Enquiry'; }, 1200);
-      refresh();
-      fab.hidden = false;
-      fab.classList.add('pulse');
-      setTimeout(function () { fab.classList.remove('pulse'); }, 500);
-    }
+    if (t.classList.contains('add-btn')) addToEnquiry(cardNode, t);
+  });
+
+  // arrow keys move between size buttons, as in any radio group
+  mount.addEventListener('keydown', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    var keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    if (!(e.key in keys)) return;
+    e.preventDefault();
+    var chips = Array.prototype.slice.call(chip.parentElement.querySelectorAll('.chip'));
+    var next = chips[(chips.indexOf(chip) + keys[e.key] + chips.length) % chips.length];
+    selectChip(next);
+    next.focus();
+  });
+
+  mount.addEventListener('change', function (e) {
+    if (e.target.matches('.qty input')) e.target.value = clampQty(e.target.value);
   });
 
   itemsEl.addEventListener('click', function (e) {
-    var t = e.target;
-    var name = t.getAttribute('data-name');
-    if (!name) return;
-    if (t.classList.contains('dq-plus')) enquiry[name]++;
-    if (t.classList.contains('dq-minus')) enquiry[name] = Math.max(1, enquiry[name] - 1);
-    if (t.classList.contains('dr-remove')) delete enquiry[name];
+    var t = e.target.closest('button');
+    var key = t && t.getAttribute('data-key');
+    if (!key || !(key in enquiry)) return;
+    if (t.classList.contains('dq-plus')) enquiry[key] = Math.min(enquiry[key] + 1, MAX_QTY);
+    if (t.classList.contains('dq-minus')) enquiry[key] = Math.max(1, enquiry[key] - 1);
+    if (t.classList.contains('dr-remove')) delete enquiry[key];
     refresh();
   });
 
   fab.addEventListener('click', openDrawer);
   document.getElementById('drawerClose').addEventListener('click', closeDrawer);
   veil.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && drawer.getAttribute('aria-hidden') === 'false') closeDrawer();
+  });
 
   document.getElementById('enquiryForm').addEventListener('submit', function (e) {
     if (count() === 0) {
       e.preventDefault();
-      itemsEl.innerHTML = '<p class="drawer-empty" style="color:var(--red);">Add at least one product before sending.</p>';
+      itemsEl.replaceChildren(emptyNote('Add at least one product before sending.', true));
     }
   });
 

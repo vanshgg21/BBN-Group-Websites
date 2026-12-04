@@ -65,8 +65,10 @@ This repo is PUBLIC. Never commit secrets, passwords, tokens or private email ad
   red-dark #8C2F33, muted #83888E. Tokens are CSS variables at the top of `main.css`.
 - BBN Developers: same base with green #33604B (light #9DC3AD on dark backgrounds).
 - Premium, editorial, generous whitespace, letterspaced uppercase labels. Signature
-  interactions: page fade transitions, word-by-word heading reveals, ring cursor (no
-  dot), scroll progress bar, image clip-reveals, count-up stats.
+  interactions: page fade transitions, word-by-word heading reveals, custom cursor
+  (accent dot exactly on the pointer plus a following ring, both outlined in cream so
+  they show on light and dark; hidden over text fields; mouse/trackpad only), scroll
+  progress bar, image clip-reveals, count-up stats.
 
 ## Per-site notes
 
@@ -82,11 +84,15 @@ then a 15-row ledger (address / suburb / build type), newest first. Partnership 
 joint venture content was deliberately removed; do not reintroduce it.
 
 **BBN Group** (`bbn-group-website_2/`): trading name of BBN Universal Pty Ltd, a
-scaffolding wholesaler. Products live ONLY in the `CATALOGUE` array at the top of
-`js/products.js` (8 categories, 45 items); the page renders itself. Product photos are
-`images/products/<slug>.jpg`, where slug = name lowercased, brackets removed, spaces to
-hyphens. The enquiry cart is in-memory (no localStorage) and posts the item list to
-Formspree. Hero video `videos/hero.mp4`. Logo `images/bbng-logo.svg` is traced from the
+scaffolding wholesaler. Products live ONLY in the `CATALOGUE` array in
+`js/catalogue-data.js` (9 categories, 62 products, rebuilt Dec 2026 from the warehouse
+stock take and delivery docket). Each product lists the sizes or types it comes in
+(`pick` + `options`); the page shows them as buttons and NEVER shows stock quantities.
+`js/products.js` is page logic only and builds everything with DOM methods and
+textContent (keep it that way: no innerHTML with data). Photos are
+`images/products/<photo>.jpg` named in each entry; `photo: null` shows labelled
+placeholder art (listed in README.txt). The enquiry cart is in-memory (no localStorage),
+lists lines like "20 x Transoms, 1.2m" and posts them to Formspree. Hero video `videos/hero.mp4`. Logo `images/bbng-logo.svg` is traced from the
 real business card artwork; do not redraw it.
 
 **BBN Developers** (`bbn-developers-website_6/`): one-page teaser. The company exists

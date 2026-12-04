@@ -132,22 +132,29 @@ if (toggle) {
   );
 }
 
-// ---------- custom cursor: dot + trailing ring ----------
+// ---------- custom cursor: high-visibility dot + following ring ----------
+// Mouse and trackpad only. The dot sits exactly on the pointer; the ring follows
+// a touch behind. Text fields keep the normal typing cursor.
 (() => {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const dot = document.createElement('div');
+  dot.className = 'cursor-dot';
   const ring = document.createElement('div');
   ring.className = 'cursor-ring';
-  document.body.append(ring);
+  document.body.append(ring, dot);
   document.body.classList.add('has-cursor');
 
-  let mx = innerWidth / 2, my = innerHeight / 2; // mouse
-  let rx = mx, ry = my;                          // ring (lerped)
+  const FOLLOW = reduceMotion ? 1 : 0.38; // 1 = ring sits exactly on the pointer
+  let mx = innerWidth / 2, my = innerHeight / 2; // pointer
+  let rx = mx, ry = my;                          // ring
   let shown = false;
 
   addEventListener('mousemove', e => {
     mx = e.clientX; my = e.clientY;
-    if (!shown) { document.body.classList.add('cursor-on'); shown = true; }
+    dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
+    if (!shown) { rx = mx; ry = my; document.body.classList.add('cursor-on'); shown = true; }
   }, { passive: true });
 
   document.addEventListener('mouseleave', () => {
@@ -155,18 +162,17 @@ if (toggle) {
   });
 
   (function glide() {
-    rx += (mx - rx) * 0.24;
-    ry += (my - ry) * 0.24;
+    rx += (mx - rx) * FOLLOW;
+    ry += (my - ry) * FOLLOW;
     ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
     requestAnimationFrame(glide);
   })();
 
-  const HOVERABLE = 'a, button, input, select, textarea, label, .nav-toggle';
+  const HOVERABLE = 'a, button, select, label, summary, [role="button"], .nav-toggle';
+  const TYPING = 'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea';
   document.addEventListener('mouseover', e => {
-    if (e.target.closest(HOVERABLE)) document.body.classList.add('cursor-hover');
-  });
-  document.addEventListener('mouseout', e => {
-    if (e.target.closest(HOVERABLE)) document.body.classList.remove('cursor-hover');
+    document.body.classList.toggle('cursor-hover', !!e.target.closest(HOVERABLE));
+    document.body.classList.toggle('cursor-text', !!e.target.closest(TYPING));
   });
   addEventListener('mousedown', () => document.body.classList.add('cursor-down'));
   addEventListener('mouseup', () => document.body.classList.remove('cursor-down'));

@@ -42,7 +42,7 @@
   <header class="page-hero">
     <p class="label">Catalogue</p>
     <h1>Our Products</h1>
-    <p class="intro">Everything below is available for sale, by the piece or in wholesale quantities. Add items and quantities to your enquiry and send it through; we reply with wholesale pricing and availability. No payment is taken online.</p>
+    <p class="intro">Everything below is available for sale, by the piece or in wholesale quantities. Pick a size, choose how many, add it to your enquiry and send it through; we reply with wholesale pricing and availability. No payment is taken online.</p>
   </header>
 
   <section class="section" style="padding-top:10px;" id="catalogue">
@@ -64,6 +64,7 @@
     <div class="drawer-items" id="drawerItems"><p class="drawer-empty">No items yet. Add products from the catalogue.</p></div>
 
     <form action="https://formspree.io/f/mpqgneze" method="POST" class="info-form drawer-form" id="enquiryForm">
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
       <input type="hidden" name="subject" value="Website Product Enquiry">
       <input type="hidden" name="items" id="itemsField" value="">
       <label for="eq-name">Full Name</label>
@@ -105,6 +106,7 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/catalogue-data.js"></script>
   <script src="js/products.js"></script>
 </body>
 </html>

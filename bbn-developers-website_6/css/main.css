@@ -786,17 +786,18 @@ body.page-exit {
   html { scroll-behavior: auto; }
 }
 
-/* ---------- custom cursor: dot + trailing ring ---------- */
+/* ---------- custom cursor: high-visibility dot + following ring ----------
+   The cream outline plus a soft dark edge keep both shapes visible on light
+   pages, dark heroes and photos alike. */
 
 @media (hover: hover) and (pointer: fine) {
   body.has-cursor,
   body.has-cursor a,
   body.has-cursor button,
-  body.has-cursor input,
   body.has-cursor select,
-  body.has-cursor textarea,
   body.has-cursor label { cursor: none; }
 
+  .cursor-dot,
   .cursor-ring {
     position: fixed;
     top: 0; left: 0;
@@ -804,28 +805,42 @@ body.page-exit {
     border-radius: 50%;
     z-index: 9999;
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.25s ease;
   }
-
+  body.cursor-on .cursor-dot,
   body.cursor-on .cursor-ring { opacity: 1; }
 
+  .cursor-dot {
+    width: 9px; height: 9px;
+    background: var(--red);
+    box-shadow: 0 0 0 2px var(--cream), 0 0 0 3px rgba(23, 25, 29, 0.35);
+    transform: translate(-50%, -50%);
+    transition: opacity 0.25s ease, width 0.2s ease, height 0.2s ease;
+  }
+
   .cursor-ring {
-    width: 28px; height: 28px;
-    border: 1.3px solid color-mix(in srgb, var(--red) 55%, transparent);
+    width: 38px; height: 38px;
+    border: 2px solid var(--red);
+    box-shadow: 0 0 0 1px rgba(247, 245, 241, 0.85), inset 0 0 0 1px rgba(247, 245, 241, 0.6);
     transform: translate(-50%, -50%);
     transition:
-      opacity 0.3s ease,
-      width 0.28s ease, height 0.28s ease,
-      border-color 0.28s ease, background-color 0.28s ease;
+      opacity 0.25s ease,
+      width 0.25s ease, height 0.25s ease,
+      background-color 0.25s ease;
   }
 
+  /* over links and buttons: ring grows and tints so the target is obvious */
   body.cursor-hover .cursor-ring {
-    width: 42px; height: 42px;
-    border-color: var(--red);
-    background: color-mix(in srgb, var(--red) 10%, transparent);
+    width: 54px; height: 54px;
+    background: color-mix(in srgb, var(--red) 16%, transparent);
   }
+  body.cursor-hover .cursor-dot { width: 7px; height: 7px; }
 
-  body.cursor-down .cursor-ring { width: 22px; height: 22px; }
+  body.cursor-down .cursor-ring { width: 30px; height: 30px; }
+
+  /* text fields keep the normal I-beam so typing feels familiar */
+  body.cursor-text .cursor-dot,
+  body.cursor-text .cursor-ring { opacity: 0; }
 }
 
 

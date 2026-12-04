@@ -73,15 +73,8 @@
       <div class="reveal">
         <h2 class="display" style="font-size:34px; margin-bottom:6px;">Send an Enquiry</h2>
         <p style="color:var(--charcoal-soft); font-size:15px;">Whether you have a site to discuss, a leasing enquiry, or a question about one of our projects, complete the form below and we will be in touch.</p>
-
-        <!--
-          FORMSPREE SETUP:
-          1. Create a free account at https://formspree.io
-          2. Create a new form and copy its ID (looks like "xabcdefg")
-          3. Replace YOUR_FORM_ID in the action below with that ID
-          Submissions will then arrive at the email you registered.
-        -->
         <form action="https://formspree.io/f/mwvdydvq" method="POST" class="info-form">
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
           <label for="name">Full Name</label>
           <input type="text" id="name" name="name" required placeholder="Your name">
 
