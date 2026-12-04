@@ -38,7 +38,11 @@
   /* ---------- product cards ---------- */
   function photoFor(item) {
     var img = el('img', { loading: 'lazy', width: '800', height: '600' });
-    if (item.photo) {
+    if (item.photo && item.art) {
+      // drawn stand-in until a real photo is supplied (labelled on the card)
+      img.src = 'images/products/art/' + item.photo + '.svg';
+      img.alt = item.name + ' (illustration)';
+    } else if (item.photo) {
       img.src = 'images/products/' + item.photo + '.jpg';
       img.alt = item.name;
       img.addEventListener('error', function () { img.src = 'images/product-ph.svg'; img.alt = item.name + ', photo to come'; }, { once: true });
@@ -121,6 +125,7 @@
   function card(item, cardId) {
     var media = el('div', { className: 'prod-media' }, [photoFor(item)]);
     if (item.tag) media.appendChild(el('span', { className: 'prod-tag tag-' + item.tag.toLowerCase(), text: item.tag }));
+    if (item.art) media.appendChild(el('span', { className: 'prod-art', text: 'Illustration' }));
 
     var qtyInput = el('input', { type: 'number', min: '1', max: String(MAX_QTY), value: '1', inputmode: 'numeric', 'aria-label': 'Quantity of ' + item.name });
     var qty = el('div', { className: 'qty' }, [

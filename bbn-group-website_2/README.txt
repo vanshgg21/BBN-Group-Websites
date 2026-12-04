@@ -5,7 +5,7 @@ Same design system and palette as the Beaufort Homes site.
 
 WHAT'S IN HERE
   index.html      Home (hero, who we are, category grid, how it works)
-  products.html   Full catalogue: 56 products in 9 categories. Each card
+  products.html   Full catalogue: 49 products in 8 categories. Each card
                   shows the sizes or types available as buttons; the customer
                   picks one plus a quantity and taps "Add to Enquiry". A
                   floating Enquiry button opens a drawer listing chosen items
@@ -32,8 +32,8 @@ BEFORE LAUNCH
      images/products/, one per product, matched by name. To change one,
      replace its jpg (lowercase name, spaces as hyphens, e.g.
      "Double Coupler" = double-coupler.jpg).
-  3. STATS on the home page are derived from the catalogue (55+ products,
-     9 categories); adjust if the range changes.
+  3. STATS on the home page are derived from the catalogue (45+ products,
+     8 categories); adjust if the range changes.
   4. DOMAIN: bbngroup.com.au currently points at the old PHP site. Deploy
      this folder (GitHub + Netlify like Beaufort) and repoint the domain,
      OR upload these files over the old hosting. The old products data has
@@ -48,36 +48,38 @@ Product photos come from our supplier, Qingdao WanchengTai
 (scaffoldmfg.com), used with their permission (confirmed December 2026).
 Do not copy photos from any other company's website without written OK.
 
-PLACEHOLDERS
-These products show the neutral placeholder art (images/product-ph.svg)
-labelled "photo to come" until real photos are added to images/products/
-and the photo field is set in js/catalogue-data.js:
-  - Standard Toppers
-  - Ledger Truss
-  - Toe Board Brackets
+OUR OWN PHOTOS (Vansh Gupta's warehouse shoot, December 2026)
+Standard Toppers, Toe Board Brackets, Steel Boards, Internal Corner Panels
+and Unimesh FR use BBN Group's own product photos. Each was cut out from the
+shooting sheet, colour-corrected and placed on white at 1200 x 900. Every
+match was checked against the old site's labelled photos or confirmed by
+Vansh. The shoot also has wall tie brackets, fencing clamps, hop-ups,
+couplers, standards, ledgers and transoms that are not used yet.
+
+ILLUSTRATIONS (replace with real photos when available)
+Every product has an image. These show a drawn stand-in from
+images/products/art/ and a small "Illustration" label on the card. To swap
+one for a photo: add images/products/<name>.jpg, set photo to <name> and
+delete art: true in js/catalogue-data.js.
   - Step Down Brackets
   - Lap Plates
   - Plank Ends
-  - Timber Planks 225 x 38mm
-  - Sole Boards
   - Double C Couplers
   - V Couplers
-  - Coupler Nuts and Bolts
   - Hoarding Clips
   - Kwik AZ Clips and Tools
   - Castor Wheels
-  - Aluminium Stairs
-  - Stair Handrails
   - Aluminium Ladders
   - Aluminium Ladder Beams
   - Aluminium Truss Joiners
   - Aluminium Mobile Towers
-  - Steel Pallets
-  - Unimesh FR
   - Strapping Tools and Clips
   - Scaffold Tags
   - Shrink Wrap
-  - Used Ledger Truss
+Other sources: Coupler Nuts and Bolts and Timber Planks/Sole Boards
+(timber-boards.jpg, by Marissa Daeger) use Unsplash Licence photos (free
+commercial use, no credit needed). The timber photo shows general sawn
+boards, not our exact stock: replace it with our own photo when one is taken.
 
 NOTES (July 2026 update)
   - Hire/rental removed site-wide: the business is sales only now.

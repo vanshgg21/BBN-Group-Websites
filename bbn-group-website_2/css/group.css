@@ -337,3 +337,37 @@ a.cap-card:hover { background: #383E45; }
 @media (prefers-reduced-motion: reduce) {
   .galv-toggle .switch, .galv-toggle .switch::after { transition: none; }
 }
+
+/* used equipment: one line under the page intro instead of a catalogue section */
+.used-note {
+  margin-top: 26px;
+  max-width: 760px;
+  padding: 16px 20px;
+  border-left: 3px solid var(--red);
+  background: #fff;
+  color: var(--charcoal-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.used-label {
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.used-note .text-link { margin-left: 4px; white-space: nowrap; }
+
+/* drawn stand-ins are labelled so nobody mistakes them for photos of our stock */
+.prod-art {
+  position: absolute;
+  right: 10px; bottom: 10px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+}

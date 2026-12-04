@@ -93,7 +93,7 @@ joint venture content was deliberately removed; do not reintroduce it.
 
 **BBN Group** (`bbn-group-website_2/`): trading name of BBN Universal Pty Ltd, a
 scaffolding wholesaler. Products live ONLY in the `CATALOGUE` array in
-`js/catalogue-data.js` (9 categories, 56 products, rebuilt Dec 2026 from the warehouse
+`js/catalogue-data.js` (8 categories, 49 products, rebuilt Dec 2026 from the warehouse
 stock take and delivery docket). Each product lists the sizes or types it comes in
 (`pick` + `options`); the page shows them as buttons and NEVER shows stock quantities.
 Galvanised versions are NOT separate cards: `galv` (and optional `std`) adds a
@@ -102,10 +102,19 @@ then ends ", Galvanised".
 `js/products.js` is page logic only and builds everything with DOM methods and
 textContent (keep it that way: no innerHTML with data). Photos are
 `images/products/<photo>.jpg` named in each entry; `photo: null` shows labelled
-placeholder art (listed in README.txt).
+placeholder art (listed in README.txt). Used gear is NOT a catalogue section:
+products.html has one "Also available" line under the intro pointing to the contact page.
 Product photos come from BBN Group's supplier Qingdao WanchengTai
 (scaffoldmfg.com), used with their permission (confirmed by Vansh Gupta, Dec 2026).
-Never use other companies' website photos without written permission. The enquiry cart is in-memory (no localStorage),
+Never use other companies' website photos without written permission.
+Five products use BBN Group's own warehouse photos (Vansh's Dec 2026 OneDrive
+shoot), cut out onto white with Apple Vision and colour-corrected: Standard Toppers,
+Toe Board Brackets, Steel Boards, Internal Corner Panels, Unimesh FR. 15 products
+still use labelled drawings (`art: true`, images/products/art/*.svg): the shoot
+had no photo of them. Timber Planks and Sole Boards share a general Unsplash photo
+of sawn boards (timber-boards.jpg), chosen by Vansh as a stand-in. Only put a photo on a product when the match is certain
+(old-site labelled photo or Vansh's confirmation): a wrong product photo is worse
+than a drawing. The enquiry cart is in-memory (no localStorage),
 lists lines like "20 x Transoms, 1.2m" and posts them to Formspree. Hero video `videos/hero.mp4`. Logo `images/bbng-logo.svg` is traced from the
 real business card artwork; do not redraw it.
 
